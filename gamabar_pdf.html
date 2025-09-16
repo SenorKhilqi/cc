@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konversi JPG ke PDF</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .upload-area:hover {
+            background-color: #f0f0f0;
+        }
+        #fileInput {
+            display: none;
+        }
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .image-preview {
+            position: relative;
+            width: 150px;
+            margin-bottom: 20px;
+        }
+        .image-preview img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .image-name {
+            font-size: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-top: 5px;
+        }
+        .remove-button {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: red;
+            color: white;
+            border: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .button-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            margin: 0 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .progress-container {
+            margin-top: 20px;
+        }
+        .progress-bar {
+            background-color: #f0f0f0;
+            border-radius: 4px;
+            height: 20px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .progress {
+            background-color: #4CAF50;
+            height: 100%;
+            width: 0%;
+            text-align: center;
+            line-height: 20px;
+            color: white;
+            font-size: 12px;
+            transition: width 0.3s;
+        }
+        .status-text {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+        .pdf-settings {
+            margin: 20px 0;
+            text-align: center;
+        }
+        .setting-row {
+            margin: 10px 0;
+        }
+        .pdf-settings label {
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        .pdf-settings select {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            background-color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Konversi JPG ke PDF</h1>
+        
+        <div class="upload-area" id="uploadArea">
+            <p>Klik atau seret file JPG ke sini</p>
+            <input type="file" id="fileInput" accept=".jpg,.jpeg" multiple>
+        </div>
+        
+        <div class="preview-container" id="previewContainer"></div>
+        
+        <div class="pdf-settings">
+            <div class="setting-row">
+                <label for="pdfSize">Ukuran Halaman PDF:</label>
+                <select id="pdfSize">
+                    <option value="a4">A4 (210×297 mm)</option>
+                    <option value="a3">A3 (297×420 mm)</option>
+                    <option value="a5">A5 (148×210 mm)</option>
+                    <option value="letter">Letter (215.9×279.4 mm)</option>
+                    <option value="legal">Legal (215.9×355.6 mm)</option>
+                </select>
+            </div>
+            <div class="setting-row">
+                <label for="conversionMode">Mode Konversi:</label>
+                <select id="conversionMode">
+                    <option value="separate">Satu JPG ke Satu PDF (Terpisah)</option>
+                    <option value="combined">Semua JPG ke Satu PDF (Gabung)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="button-container">
+            <button id="convertButton" disabled>Konversi JPG ke PDF</button>
+            <button id="clearButton" disabled>Hapus Semua</button>
+        </div>
+        
+        <div class="progress-container" id="progressContainer" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress" id="progressBar"></div>
+            </div>
+            <div class="status-text" id="statusText">Sedang memproses...</div>
+        </div>
+    </div>
+
+    <script>
+        // Ensure jsPDF is available
+        const { jsPDF } = window.jspdf;
+
+        // DOM Elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const convertButton = document.getElementById('convertButton');
+        const clearButton = document.getElementById('clearButton');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const statusText = document.getElementById('statusText');
+        const pdfSize = document.getElementById('pdfSize');
+        const conversionMode = document.getElementById('conversionMode');
+        
+        // Store selected files
+        let selectedFiles = [];
+        
+        // Upload area click handler
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        // Drag and drop handlers
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.backgroundColor = '#f0f0f0';
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.backgroundColor = '';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.backgroundColor = '';
+            const files = e.dataTransfer.files;
+            handleFiles(files);
+        });
+        
+        // File input change handler
+        fileInput.addEventListener('change', () => {
+            handleFiles(fileInput.files);
+            fileInput.value = ''; // Reset file input
+        });
+        
+        // Handle files selection
+        function handleFiles(files) {
+            if (files.length > 0) {
+                for (const file of files) {
+                    if (file.type === 'image/jpeg' || file.name.toLowerCase().endsWith('.jpg') || file.name.toLowerCase().endsWith('.jpeg')) {
+                        selectedFiles.push(file);
+                        displayImagePreview(file);
+                    }
+                }
+                updateButtonStates();
+            }
+        }
+        
+        // Display image preview
+        function displayImagePreview(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const previewDiv = document.createElement('div');
+                previewDiv.className = 'image-preview';
+                previewDiv.dataset.name = file.name;
+                
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.alt = file.name;
+                
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'image-name';
+                nameDiv.textContent = file.name;
+                
+                const removeButton = document.createElement('button');
+                removeButton.className = 'remove-button';
+                removeButton.textContent = 'x';
+                removeButton.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    removeImage(file.name, previewDiv);
+                });
+                
+                previewDiv.appendChild(img);
+                previewDiv.appendChild(nameDiv);
+                previewDiv.appendChild(removeButton);
+                
+                previewContainer.appendChild(previewDiv);
+            };
+            
+            reader.readAsDataURL(file);
+        }
+        
+        // Remove image
+        function removeImage(fileName, previewElement) {
+            selectedFiles = selectedFiles.filter(file => file.name !== fileName);
+            previewElement.remove();
+            updateButtonStates();
+        }
+        
+        // Update button states
+        function updateButtonStates() {
+            convertButton.disabled = selectedFiles.length === 0;
+            clearButton.disabled = selectedFiles.length === 0;
+        }
+        
+        // Clear all images
+        clearButton.addEventListener('click', () => {
+            selectedFiles = [];
+            previewContainer.innerHTML = '';
+            updateButtonStates();
+        });
+        
+        // Convert images to PDFs
+        convertButton.addEventListener('click', async () => {
+            if (selectedFiles.length === 0) return;
+            
+            progressContainer.style.display = 'block';
+            progressBar.style.width = '0%';
+            statusText.textContent = 'Memproses...';
+            
+            convertButton.disabled = true;
+            clearButton.disabled = true;
+            
+            const totalFiles = selectedFiles.length;
+            let processedFiles = 0;
+            
+            // Get conversion mode
+            const mode = conversionMode.value;
+            
+            if (mode === 'combined' && selectedFiles.length > 0) {
+                // Convert all images to one PDF
+                await convertMultipleImagesToPDF(selectedFiles);
+                processedFiles = totalFiles;
+                progressBar.style.width = '100%';
+                progressBar.textContent = '100%';
+                statusText.textContent = `Selesai! ${totalFiles} file JPG telah digabungkan ke dalam 1 PDF.`;
+            } else {
+                // Convert each image to separate PDF
+                for (const file of selectedFiles) {
+                    await convertImageToPDF(file);
+                    processedFiles++;
+                    
+                    // Update progress
+                    const progress = Math.round((processedFiles / totalFiles) * 100);
+                    progressBar.style.width = `${progress}%`;
+                    progressBar.textContent = `${progress}%`;
+                    statusText.textContent = `Memproses ${processedFiles} dari ${totalFiles} file...`;
+                }
+                
+                // Process complete
+                progressBar.style.width = '100%';
+                progressBar.textContent = '100%';
+                statusText.textContent = `Selesai! ${totalFiles} file JPG telah dikonversi ke PDF terpisah.`;
+            }
+            
+            // Reset after 3 seconds
+            setTimeout(() => {
+                progressContainer.style.display = 'none';
+                convertButton.disabled = false;
+                clearButton.disabled = false;
+            }, 3000);
+        });
+        
+        // Convert single image to PDF
+        async function convertImageToPDF(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    // Get the selected PDF size
+                    const selectedSize = pdfSize.value;
+                    
+                    // Define PDF size options
+                    const pdfSizes = {
+                        a4: { width: 210, height: 297 },
+                        a3: { width: 297, height: 420 },
+                        a5: { width: 148, height: 210 },
+                        letter: { width: 215.9, height: 279.4 },
+                        legal: { width: 215.9, height: 355.6 }
+                    };
+                    
+                    // Set orientation based on image dimensions
+                    const img = new Image();
+                    img.src = e.target.result;
+                    
+                    img.onload = function() {
+                        // Calculate aspect ratio only once
+                        const imgRatio = img.height / img.width;
+                        const selectedSizeObj = pdfSizes[selectedSize];
+                        const sizeRatio = selectedSizeObj.height / selectedSizeObj.width;
+                        
+                        // Determine if portrait or landscape orientation would be better
+                        const orientation = imgRatio > 1 ? 'portrait' : 'landscape';
+                        
+                        // Create new PDF document with selected size
+                        const pdf = new jsPDF({
+                            orientation: orientation,
+                            unit: 'mm',
+                            format: selectedSize
+                        });
+                        
+                        // Calculate dimensions to fit the image properly in the PDF
+                        const pdfWidth = pdf.internal.pageSize.getWidth();
+                        const pdfHeight = pdf.internal.pageSize.getHeight();
+                        
+                        let finalWidth = pdfWidth;
+                        let finalHeight = pdfWidth * imgRatio;
+                        
+                        // If height exceeds page height, scale down
+                        if (finalHeight > pdfHeight) {
+                            finalHeight = pdfHeight;
+                            finalWidth = pdfHeight / imgRatio;
+                        }
+                        
+                        // Center the image
+                        const xOffset = (pdfWidth - finalWidth) / 2;
+                        const yOffset = (pdfHeight - finalHeight) / 2;
+                        
+                        // Add image to PDF
+                        pdf.addImage(img, 'JPEG', xOffset, yOffset, finalWidth, finalHeight);
+                        
+                        // Get filename without extension
+                        const fileName = file.name.split('.').slice(0, -1).join('.') || file.name;
+                        
+                        // Save PDF
+                        pdf.save(`${fileName}.pdf`);
+                        
+                        // Resolve the promise after save
+                        setTimeout(resolve, 500);
+                    };
+                };
+                
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        // Convert multiple images to a single PDF
+        async function convertMultipleImagesToPDF(files) {
+            return new Promise(async (resolve) => {
+                // Get the selected PDF size
+                const selectedSize = pdfSize.value;
+                
+                // Define PDF size options
+                const pdfSizes = {
+                    a4: { width: 210, height: 297 },
+                    a3: { width: 297, height: 420 },
+                    a5: { width: 148, height: 210 },
+                    letter: { width: 215.9, height: 279.4 },
+                    legal: { width: 215.9, height: 355.6 }
+                };
+                
+                // Create new PDF document with selected size
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: selectedSize
+                });
+                
+                // Sort files by name to maintain order
+                const sortedFiles = [...files].sort((a, b) => a.name.localeCompare(b.name));
+                
+                // Process each file and add to the PDF
+                for (let i = 0; i < sortedFiles.length; i++) {
+                    const file = sortedFiles[i];
+                    // Load the image
+                    const imgData = await readFileAsDataURL(file);
+                    
+                    // Create image element to get dimensions
+                    const img = new Image();
+                    await new Promise(resolve => {
+                        img.onload = resolve;
+                        img.src = imgData;
+                    });
+                    
+                    // Calculate dimensions to fit the image properly in the PDF
+                    const pdfWidth = pdf.internal.pageSize.getWidth();
+                    const pdfHeight = pdf.internal.pageSize.getHeight();
+                    
+                    // Calculate aspect ratio
+                    const imgRatio = img.height / img.width;
+                    
+                    let finalWidth = pdfWidth;
+                    let finalHeight = pdfWidth * imgRatio;
+                    
+                    // If height exceeds page height, scale down
+                    if (finalHeight > pdfHeight) {
+                        finalHeight = pdfHeight;
+                        finalWidth = pdfHeight / imgRatio;
+                    }
+                    
+                    // Center the image
+                    const xOffset = (pdfWidth - finalWidth) / 2;
+                    const yOffset = (pdfHeight - finalHeight) / 2;
+                    
+                    // Add a new page for all but the first image
+                    if (i > 0) {
+                        pdf.addPage();
+                    }
+                    
+                    // Add image to PDF
+                    pdf.addImage(img, 'JPEG', xOffset, yOffset, finalWidth, finalHeight);
+                    
+                    // Update progress
+                    const progress = Math.round(((i + 1) / sortedFiles.length) * 100);
+                    progressBar.style.width = `${progress}%`;
+                    progressBar.textContent = `${progress}%`;
+                    statusText.textContent = `Memproses ${i + 1} dari ${sortedFiles.length} file...`;
+                }
+                
+                // Generate filename from current date and time
+                const now = new Date();
+                const filename = `JPG_ke_PDF_${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2,'0')}${now.getDate().toString().padStart(2,'0')}_${now.getHours().toString().padStart(2,'0')}${now.getMinutes().toString().padStart(2,'0')}${now.getSeconds().toString().padStart(2,'0')}`;
+                
+                // Save combined PDF
+                pdf.save(`${filename}.pdf`);
+                
+                // Resolve the promise after save
+                setTimeout(resolve, 500);
+            });
+        }
+        
+        // Helper function to read a file as data URL
+        function readFileAsDataURL(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.readAsDataURL(file);
+            });
+        }
+    </script>
+</body>
+</html>

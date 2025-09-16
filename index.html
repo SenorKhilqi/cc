@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelompok 1 - Cloud Computing</title>
+    <style>
+        /* Font Import */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        /* Variables */
+        :root {
+            --primary-color: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary-color: #10b981;
+            --accent-color: #8b5cf6;
+            --background: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before, header::after {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        header::before {
+            top: -100px;
+            right: -100px;
+        }
+        
+        header::after {
+            bottom: -100px;
+            left: -100px;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .cloud-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        /* Main Content */
+        main {
+            flex: 1;
+            padding: 3rem 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+            padding-bottom: 1rem;
+            color: var(--primary-color);
+            font-size: 2rem;
+        }
+        
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            border-radius: 2px;
+        }
+        
+        /* Team Section */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .team-member {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+        
+        .team-member::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+        
+        .team-member:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .team-member:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .member-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .team-member:hover .member-avatar {
+            transform: scale(1.1);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .member-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--primary-dark);
+        }
+        
+        .member-role {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        
+        .team-member:nth-child(1) .member-avatar { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .team-member:nth-child(2) .member-avatar { background: linear-gradient(135deg, #10b981, #059669); }
+        .team-member:nth-child(3) .member-avatar { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+        .team-member:nth-child(4) .member-avatar { background: linear-gradient(135deg, #ec4899, #db2777); }
+        .team-member:nth-child(5) .member-avatar { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .team-member:nth-child(6) .member-avatar { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        
+        /* Cloud Animation */
+        .cloud-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+        
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            opacity: 0.5;
+        }
+        
+        /* Project Features Section */
+        .features {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-top: 3rem;
+        }
+        
+        .features h2 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+        
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .feature-item {
+            padding: 1.5rem;
+            background: var(--background);
+            border-radius: 10px;
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        /* Modal Dialog */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            position: relative;
+            transform: scale(0.8);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .modal.active .modal-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            color: var(--accent-color);
+        }
+        
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+        }
+        
+        .modal-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, var(--primary-dark), var(--accent-color));
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .tech-stack {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        .tech-tag {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .tech-tag:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px);
+        }
+        
+        /* Media Queries */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .container {
+                padding: 1.5rem;
+            }
+            
+            .team-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+            }
+            
+            .team-member {
+                padding: 1.5rem;
+            }
+            
+            .member-avatar {
+                width: 80px;
+                height: 80px;
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header>
+        <div class="cloud-bg" id="cloudBg"></div>
+        <div class="container header-content">
+            <div class="cloud-icon">☁️</div>
+            <h1>Kelompok 1 Cloud Computing</h1>
+            <p class="subtitle">Selamat datang di halaman project kami. Kami adalah tim yang berdedikasi untuk memberikan solusi cloud computing terbaik.</p>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="container">
+        <h2 class="section-title">Anggota Tim</h2>
+        
+        <div class="team-grid">
+            <!-- Team Members -->
+            <div class="team-member" data-member="khilqi">
+                <div class="member-avatar">K</div>
+                <h3 class="member-name">Khilqi</h3>
+                <p class="member-role">Project Lead</p>
+            </div>
+            
+            <div class="team-member" data-member="febanwan">
+                <div class="member-avatar">F</div>
+                <h3 class="member-name">Febanwan</h3>
+                <p class="member-role">Backend Developer</p>
+            </div>
+            
+            <div class="team-member" data-member="arie">
+                <div class="member-avatar">A</div>
+                <h3 class="member-name">Arie</h3>
+                <p class="member-role">DevOps Engineer</p>
+            </div>
+            
+            <div class="team-member" data-member="delely">
+                <div class="member-avatar">D</div>
+                <h3 class="member-name">Delely</h3>
+                <p class="member-role">Frontend Developer</p>
+            </div>
+            
+            <div class="team-member" data-member="desti">
+                <div class="member-avatar">D</div>
+                <h3 class="member-name">Desti</h3>
+                <p class="member-role">Database Engineer</p>
+            </div>
+            
+            <div class="team-member" data-member="renasya">
+                <div class="member-avatar">R</div>
+                <h3 class="member-name">Renasya</h3>
+                <p class="member-role">Cloud Architect</p>
+            </div>
+        </div>
+        
+        <!-- Features Section -->
+        <div class="features">
+            <h2>Project Features</h2>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <div class="feature-icon">🔄</div>
+                    <h3>Auto-Scaling</h3>
+                    <p>Solusi otomatis untuk menyesuaikan kapasitas computing berdasarkan kebutuhan.</p>
+                </div>
+                
+                <div class="feature-item">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Cloud Security</h3>
+                    <p>Implementasi keamanan data dan layanan yang komprehensif di cloud.</p>
+                </div>
+                
+                <div class="feature-item">
+                    <div class="feature-icon">📊</div>
+                    <h3>Data Analytics</h3>
+                    <p>Platform analisis data yang terintegrasi dengan layanan cloud.</p>
+                </div>
+                
+                <div class="feature-item">
+                    <div class="feature-icon">🌐</div>
+                    <h3>Global Deployment</h3>
+                    <p>Deploy aplikasi di berbagai region untuk performa optimal.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Modal Dialog -->
+    <div class="modal" id="memberModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Anggota Tim</h3>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <p>Informasi tentang anggota tim</p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn" id="modalBtn">Tutup</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <h3>Dibuat dengan teknologi cloud modern</h3>
+            <div class="tech-stack">
+                <span class="tech-tag">AWS</span>
+                <span class="tech-tag">Docker</span>
+                <span class="tech-tag">Kubernetes</span>
+                <span class="tech-tag">Terraform</span>
+                <span class="tech-tag">Node.js</span>
+                <span class="tech-tag">MongoDB</span>
+            </div>
+            <p>&copy; 2025 Kelompok 1 Cloud Computing. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    <!-- JavaScript -->
+    <script>
+        // Cloud Animation
+        document.addEventListener('DOMContentLoaded', function() {
+            const cloudBg = document.getElementById('cloudBg');
+            
+            // Create floating clouds
+            for (let i = 0; i < 10; i++) {
+                createCloud();
+            }
+            
+            function createCloud() {
+                const cloud = document.createElement('div');
+                cloud.classList.add('cloud');
+                
+                const size = Math.random() * 100 + 50; // Random size between 50-150px
+                const left = Math.random() * 100; // Random horizontal position
+                const top = Math.random() * 100; // Random vertical position
+                const duration = Math.random() * 20 + 10; // Random animation duration between 10-30s
+                
+                cloud.style.width = `${size}px`;
+                cloud.style.height = `${size}px`;
+                cloud.style.left = `${left}%`;
+                cloud.style.top = `${top}%`;
+                cloud.style.animation = `float ${duration}s infinite linear`;
+                
+                cloudBg.appendChild(cloud);
+            }
+            
+            // Add float animation to CSS
+            const style = document.createElement('style');
+            style.innerHTML = `
+                @keyframes float {
+                    0% {
+                        transform: translate(0, 0);
+                        opacity: 0.3;
+                    }
+                    50% {
+                        opacity: 0.5;
+                    }
+                    100% {
+                        transform: translate(20px, -20px);
+                        opacity: 0.3;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Modal functionality
+            const modal = document.getElementById('memberModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+            const modalClose = document.getElementById('modalClose');
+            const modalBtn = document.getElementById('modalBtn');
+            const teamMembers = document.querySelectorAll('.team-member');
+            
+            // Team members data
+            const memberData = {
+                khilqi: {
+                    name: 'Khilqi',
+                    role: 'Project Lead',
+                    bio: 'Memimpin tim dengan keahlian dalam manajemen proyek dan pemrograman cloud. Berpengalaman dalam AWS dan Azure.',
+                    expertise: ['Project Management', 'AWS', 'Cloud Architecture']
+                },
+                febanwan: {
+                    name: 'Febanwan',
+                    role: 'Backend Developer',
+                    bio: 'Mengembangkan solusi backend berbasis cloud dengan fokus pada skalabilitas dan performa.',
+                    expertise: ['Node.js', 'Python', 'Microservices', 'Container Orchestration']
+                },
+                arie: {
+                    name: 'Arie',
+                    role: 'DevOps Engineer',
+                    bio: 'Bertanggung jawab atas continuous integration, deployment, dan infrastructure automation.',
+                    expertise: ['Jenkins', 'Docker', 'Kubernetes', 'Terraform']
+                },
+                delely: {
+                    name: 'Delely',
+                    role: 'Frontend Developer',
+                    bio: 'Membangun antarmuka pengguna responsif yang terintegrasi dengan layanan cloud.',
+                    expertise: ['React', 'Vue.js', 'Progressive Web Apps']
+                },
+                desti: {
+                    name: 'Desti',
+                    role: 'Database Engineer',
+                    bio: 'Mengelola database di lingkungan cloud dengan fokus pada performa dan keamanan data.',
+                    expertise: ['MongoDB', 'PostgreSQL', 'Database Migration', 'Data Security']
+                },
+                renasya: {
+                    name: 'Renasya',
+                    role: 'Cloud Architect',
+                    bio: 'Merancang arsitektur cloud yang skalabel, aman, dan efisien dari segi biaya.',
+                    expertise: ['Multi-cloud Solutions', 'AWS', 'GCP', 'Azure', 'Cost Optimization']
+                }
+            };
+            
+            // Open modal on team member click
+            teamMembers.forEach(member => {
+                member.addEventListener('click', function() {
+                    const memberKey = this.getAttribute('data-member');
+                    const data = memberData[memberKey];
+                    
+                    // Populate modal content
+                    modalTitle.textContent = data.name;
+                    
+                    let expertiseHTML = data.expertise.map(item => `<span class="tech-tag">${item}</span>`).join(' ');
+                    
+                    modalBody.innerHTML = `
+                        <p><strong>Peran:</strong> ${data.role}</p>
+                        <p>${data.bio}</p>
+                        <div style="margin-top: 1rem;">
+                            <strong>Keahlian:</strong>
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+                                ${expertiseHTML}
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Show modal
+                    modal.style.display = 'flex';
+                    setTimeout(() => {
+                        modal.classList.add('active');
+                    }, 10);
+                });
+            });
+            
+            // Close modal functions
+            function closeModal() {
+                modal.classList.remove('active');
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                }, 300);
+            }
+            
+            modalClose.addEventListener('click', closeModal);
+            modalBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+            
+            // Add hover animation to avatars
+            const memberAvatars = document.querySelectorAll('.member-avatar');
+            memberAvatars.forEach(avatar => {
+                avatar.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.1) rotate(10deg)';
+                });
+                
+                avatar.addEventListener('mouseleave', function() {
+                    this.style.transform = '';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
